@@ -14,6 +14,16 @@ if ! cargo fmt --all -- --check; then
     exit 1
 fi
 
+# Nothing Cargo builds was touched, only prose, the interface's styles or
+# packaging: clippy would only check again what it already passed. Only the
+# Markdown at the top, as CI's paths-ignore: the API's docs embed intro.md.
+compiled=$(git diff --cached --name-only --diff-filter=ACMRD | grep -Ev \
+    '(^[^/]*\.md$|^web/index\.html$|^desktop/flatpak/|^\.github/|^website/|^LICENSE$|^Containerfile$|^Dockerfile$)' \
+    || true)
+if [ -z "$compiled" ]; then
+    exit 0
+fi
+
 # Keep this line identical to the CI's: a lint the hook lets through and CI
 # catches is the one thing the hook exists to stop. The desktop app is left
 # out, as it needs WebKitGTK: CI checks it on its own.
