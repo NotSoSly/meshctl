@@ -481,6 +481,7 @@ pub fn RadioEditor(
     let draft = RwSignal::new(start);
     let error = RwSignal::new(None::<Failure>);
     let busy = RwSignal::new(false);
+    let removing = RwSignal::new(false);
     let section = RwSignal::new(section);
     // Its battery's settings, kept on their own as it is saved, with the
     // rest.
@@ -630,11 +631,21 @@ pub fn RadioEditor(
             })
             .unwrap_or(false);
         if sure {
+            // It may take a while, the radio's packets going with it: it shows,
+            // and so does why if it fails.
+            error.set(None);
+            removing.set(true);
             spawn_local(async move {
-                if daemon::remove_radio(id).await.is_ok() {
-                    close();
-                    let _ = live.refresh_radios().await;
+                match daemon::remove_radio(id).await {
+                    Ok(()) => {
+                        close();
+                        let _ = live.refresh_radios().await;
+                    }
+                    Err(failure) => {
+                        error.try_set(Some(failure));
+                    }
                 }
+                removing.try_set(false);
             });
         }
     };
@@ -864,8 +875,19 @@ pub fn RadioEditor(
                     .is_some()
                     .then(|| {
                         view! {
-                            <button type="button" class="danger" on:click=remove>
-                                {t!(i18n, radio_remove)}
+                            <button
+                                type="button"
+                                class="danger"
+                                on:click=remove
+                                disabled=move || removing.get() || busy.get()
+                            >
+                                {move || {
+                                    if removing.get() {
+                                        t!(i18n, radio_removing).into_any()
+                                    } else {
+                                        t!(i18n, radio_remove).into_any()
+                                    }
+                                }}
                             </button>
                         }
                     })}
@@ -877,7 +899,7 @@ pub fn RadioEditor(
                             </button>
                         }
                     })}
-                <button type="submit" class="primary" disabled=move || busy.get()>
+                <button type="submit" class="primary" disabled=move || busy.get() || removing.get()>
                     {move || match id {
                         Some(_) => t!(i18n, radio_save).into_any(),
                         None => t!(i18n, radio_add).into_any(),

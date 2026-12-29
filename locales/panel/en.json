@@ -212,6 +212,7 @@
   "radio_cancel": "Cancel",
   "radio_remove": "Remove",
   "radio_remove_confirm": "Remove this radio? meshctl will disconnect from it and forget what it heard.",
+  "radio_removing": "Removing…",
   "radio_last_connected": "What you see is what it knew when it was last connected, {{ ago }} ago.",
   "offline_daemon_short": "What you see is the last that was known; the page keeps trying on its own.",
   "offline_disabled_short": "meshctl does not connect to it.",
