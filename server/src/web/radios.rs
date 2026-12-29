@@ -443,10 +443,16 @@ async fn update(
     )
 )]
 async fn remove(State(state): State<AppState>, Path(radio): Path<RadioId>) -> Response {
-    match state.radios.remove(radio).await {
-        Ok(true) => StatusCode::NO_CONTENT.into_response(),
-        Ok(false) => not_found(),
-        Err(err) => failed(&err),
+    // On a task of its own, so that it is all done even if whoever asked
+    // goes away halfway, as an app sent to the background does: dropped
+    // there, the database would forget the radio and it would still run.
+    let radios = state.radios.clone();
+    let removed = tokio::spawn(async move { radios.remove(radio).await }).await;
+    match removed {
+        Ok(Ok(true)) => StatusCode::NO_CONTENT.into_response(),
+        Ok(Ok(false)) => not_found(),
+        Ok(Err(err)) => failed(&err),
+        Err(err) => failed(&anyhow::Error::new(err)),
     }
 }
 

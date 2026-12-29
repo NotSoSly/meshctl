@@ -2599,6 +2599,29 @@ mod tests {
     }
 
     #[tokio::test]
+    async fn every_foreign_key_has_an_index() {
+        // Without one, removing what it points at reads the whole table once
+        // per row removed: removing a radio took minutes on a phone.
+        let store = Store::in_memory().await;
+        let bare: Vec<(String, String)> = sqlx::query_as(
+            r#"SELECT m.name, f."from" FROM sqlite_master m
+                JOIN pragma_foreign_key_list(m.name) f
+            WHERE m.type = 'table'
+                AND NOT EXISTS (
+                    SELECT 1 FROM pragma_index_list(m.name) i
+                        JOIN pragma_index_info(i.name) c
+                    WHERE c.seqno = 0 AND c.name = f."from")
+                AND NOT EXISTS (
+                    SELECT 1 FROM pragma_table_info(m.name) t
+                    WHERE t.name = f."from" AND t.pk = 1)"#,
+        )
+        .fetch_all(&store.pool)
+        .await
+        .unwrap();
+        assert!(bare.is_empty(), "foreign keys with no index: {bare:?}");
+    }
+
+    #[tokio::test]
     async fn emojis_rank_by_use_then_by_the_latest() {
         let store = Store::in_memory().await;
         assert!(store.emojis().await.unwrap().is_empty());
