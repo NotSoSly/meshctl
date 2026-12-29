@@ -17,7 +17,7 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     let config = Config::new(LANGUAGES[0].code)?
         .add_locales(LANGUAGES[1..].iter().map(|info| info.code))?
-        .locales_path("../locales/panel");
+        .locales_path("../../locales/panel");
 
     let translations = TranslationsInfos::parse(config)?;
     translations.emit_diagnostics();

@@ -18,7 +18,7 @@
 # both: it needs WebKitGTK on Linux, which a daemon's build host need not
 # have; CI checks it on its own, and the desktop packages build it.
 [workspace]
-members = ["proto", "core", "api", "locales", "server", "web", "desktop", "cli", "fakes", "site"]
+members = ["proto", "core", "api", "locales", "server", "web", "web/i18n", "desktop", "cli", "fakes", "site"]
 default-members = ["proto", "core", "api", "locales", "server", "cli"]
 resolver = "3"
 
@@ -38,6 +38,7 @@ lora-mqtt = { version = "0.1", default-features = false }
 meshctl-api = { path = "api" }
 meshctl-core = { path = "core" }
 meshctl-locales = { path = "locales" }
+meshctl-web-i18n = { path = "web/i18n" }
 meshctl-proto = { path = "proto" }
 prost = "0.14"
 prost-reflect = "0.16"

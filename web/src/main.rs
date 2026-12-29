@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Óscar García Amor <ogarcia@connectical.com>
 
-include!(concat!(env!("OUT_DIR"), "/i18n/mod.rs"));
+// The words, made from locales/panel/ in a crate of their own: see its
+// Cargo.toml for why.
+use meshctl_web_i18n::i18n;
 
 mod about;
 mod access_list;

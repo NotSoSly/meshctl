@@ -1,0 +1,24 @@
+[package]
+name = "meshctl-web-i18n"
+description = "The words of meshctl's web interface, as leptos_i18n makes them"
+version.workspace = true
+edition.workspace = true
+license.workspace = true
+authors.workspace = true
+repository.workspace = true
+publish = false
+
+# Only the code build.rs generates from locales/panel/, apart from the panel:
+# several megabytes that clippy went through again on every change to it,
+# most of its time. As a crate of its own it is checked only when the words
+# change. The panel takes it as its `crate::i18n`.
+[dependencies]
+leptos = { version = "0.8", features = ["csr"] }
+# leptos_i18n follows Leptos' minor versions: 0.6 is the one for Leptos 0.8.
+leptos_i18n = { version = "0.6", features = ["csr"] }
+serde.workspace = true
+
+[build-dependencies]
+leptos_i18n_build = { version = "0.6", features = ["csr"] }
+# The languages there are, and where their words are.
+meshctl-locales.workspace = true

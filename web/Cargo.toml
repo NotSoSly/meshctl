@@ -22,6 +22,7 @@ leptos = { version = "0.8", features = ["csr"] }
 leptos_i18n = { version = "0.6", features = ["csr"] }
 meshctl-api.workspace = true
 meshctl-locales.workspace = true
+meshctl-web-i18n.workspace = true
 # The radio's own contact as a QR, drawn as SVG: no images, no JavaScript.
 qrcode = { version = "0.15", default-features = false, features = ["svg"] }
 # QR codes read from the camera or a photo, in Rust: no browser API that
@@ -33,7 +34,3 @@ wasm-bindgen = "0.2"
 wasm-bindgen-futures = "0.4"
 web-sys = { version = "0.3", features = ["CanvasRenderingContext2d", "Clipboard", "ContextAttributes2d", "CustomEvent", "CssStyleDeclaration", "DataTransfer", "Document", "DomRect", "DragEvent", "Element", "Event", "EventInit", "HtmlCanvasElement", "HtmlDocument", "HtmlElement", "HtmlFormElement", "HtmlInputElement", "HtmlSelectElement", "ImageData", "IntersectionObserver", "IntersectionObserverInit", "HtmlTextAreaElement", "KeyboardEvent", "KeyboardEventInit", "HtmlImageElement", "HtmlVideoElement", "Location", "MediaDevices", "MediaStream", "MediaStreamConstraints", "MediaStreamTrack", "Navigator", "NodeList", "Notification", "NotificationOptions", "NotificationPermission", "ResizeObserver", "ResizeObserverEntry", "ScrollBehavior", "ScrollIntoViewOptions", "ScrollLogicalPosition", "ScrollToOptions", "Selection", "Storage", "Url", "UrlSearchParams", "History", "Window", "Blob", "BlobPropertyBag", "File", "HtmlAnchorElement", "FileList", "Geolocation", "PositionOptions"] }
 
-[build-dependencies]
-leptos_i18n_build = { version = "0.6", features = ["csr"] }
-# The languages there are, and where their words are.
-meshctl-locales.workspace = true
