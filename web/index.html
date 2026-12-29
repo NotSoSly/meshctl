@@ -4003,6 +4003,32 @@
         box-shadow: 0 0 0 1px rgba(0, 0, 0, 0.45), 0 0 0 4px var(--mc-pin-direct), 0 1px 4px rgba(0, 0, 0, 0.35);
       }
       .mc-pin.selected { box-shadow: 0 0 0 3px var(--mc-text), 0 1px 6px rgba(0, 0, 0, 0.4); }
+      /* Nodes too close to tell apart, as one: how many they are, with a halo
+         that sets it apart from a node's pin. In a repeater's colour, or their
+         kind's when they are all of one. */
+      .mc-group {
+        --group: var(--mc-pin-mid);
+        display: grid;
+        place-items: center;
+        width: 100%;
+        height: 100%;
+        box-sizing: border-box;
+        border-radius: 50%;
+        /* White on a light map, dark on a dark one, whose pins are lighter. */
+        border: 2px solid var(--mc-route-casing);
+        background: var(--group);
+        color: var(--mc-route-casing);
+        font-size: 13px;
+        font-weight: 700;
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        cursor: pointer;
+        box-shadow: 0 0 0 4px color-mix(in srgb, var(--group) 35%, transparent), 0 1px 4px rgba(0, 0, 0, 0.35);
+      }
+      .mc-group.direct { --group: var(--mc-pin-direct); }
+      .mc-group.near, .mc-group.companion { --group: var(--mc-pin-near); }
+      .mc-group.room { --group: var(--mc-pin-room); }
+      .mc-group.far, .mc-group.sensor { --group: var(--mc-pin-far); }
       .mc-pin i { display: none; }
       .mc-pin[class*="role-"] i {
         display: block;

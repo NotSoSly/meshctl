@@ -63,6 +63,12 @@ window.meshctlMap = (() => {
   const PICK_RADIUS = 16;
   const PICK_RADIUS_TOUCH = 26;
 
+  // Nodes this close (in pixels) are drawn as one, with how many they are.
+  const GROUP_RADIUS = 40;
+  // How close the map goes to a group to tell its nodes apart, at the most:
+  // those still together there are listed instead.
+  const GROUP_ZOOM = 18;
+
   // How long the map stays still before where it is left is kept, in ms.
   const SAVE_AFTER = 1000;
   // How close the map goes to a node shown from its page, at the least.
@@ -70,6 +76,10 @@ window.meshctlMap = (() => {
 
   let map = null;
   let markers = null;
+  // The nodes drawn in groups, by their numbers, and which groups those are,
+  // as a key: drawn again as the map zooms only if they change.
+  let grouped = new Set();
+  let groupsDrawn = "";
   // What the Rust side gave last: the nodes, and the words to show them with.
   let shown = { labels: {}, nodes: [], ready: false };
   // Told when a node is picked (its number) or let go (null), and when one of
@@ -280,6 +290,10 @@ window.meshctlMap = (() => {
     // Not with an engine that moves it aside itself, at any zoom.
     map.on("zoomend", () => {
       if (!offsetting()) drawRoute();
+      // How far apart the nodes are, in pixels, changed: so may their groups.
+      if (linkAlone()) return;
+      const split = grouping();
+      if (split.key !== groupsDrawn) drawMarkers(split);
     });
     // The ring of a node in the overlap list goes as the map zooms: the list
     // is gone by then, and the ring would grow with the zoom's animation.
@@ -609,9 +623,11 @@ window.meshctlMap = (() => {
     routeShown = null;
   }
 
-  // The nodes near a point of the map's, the nearest first.
+  // The nodes near a point of the map's, the nearest first: not those in a
+  // group, whose pins are not there to be clicked.
   function nodesNear(point, radius) {
     return visible()
+      .filter((node) => !grouped.has(node.num))
       .map((node) => {
         const at = map.toPoint(node.lat, node.lon);
         return { node, distance: Math.hypot(at.x - point.x, at.y - point.y) };
@@ -710,6 +726,17 @@ window.meshctlMap = (() => {
     };
   }
 
+  // Zooms in on places near one another, until they are apart.
+  function zoomInOn(places) {
+    // Quick: the group is near, there is no need to fly far.
+    map.fit(places.map((n) => [n.lat, n.lon]), {
+      padding: 60,
+      maxZoom: GROUP_ZOOM,
+      fly: true,
+      duration: 0.5,
+    });
+  }
+
   // The list of the nodes, and waypoints, that overlap where a click fell.
   function showPicker(found, waypoints, lat, lon) {
     const labels = shown.labels;
@@ -728,13 +755,7 @@ window.meshctlMap = (() => {
       map.stop(event);
       showPreview(null);
       map.closePopup();
-      // Quick: the group is near, there is no need to fly far.
-      map.fit([...found, ...waypoints].map((n) => [n.lat, n.lon]), {
-        padding: 60,
-        maxZoom: 18,
-        fly: true,
-        duration: 0.5,
-      });
+      zoomInOn([...found, ...waypoints]);
     });
     head.append(zoom);
     const list = element("ul", "mc-picker-list");
@@ -1195,10 +1216,120 @@ window.meshctlMap = (() => {
     if (cardPopup) keepClear(cardPopup);
   }
 
-  function drawMarkers() {
+  // The nodes on the map as they are drawn: those on their own, and the
+  // groups of those too close to tell apart at this zoom, each {nodes, lat,
+  // lon}, where the middle of its nodes is; with a key of which groups they
+  // are. Never in one, the radio's own node and the one picked; nor any
+  // while a route is shown, whose nodes are to be seen.
+  function grouping() {
+    const list = visible();
+    if (shownRoute) return { alone: list, groups: [], key: "" };
+    const alone = [];
+    const seeds = [];
+    // The seeds by the square they are in, so that a node is measured only
+    // against those around it.
+    const squares = new Map();
+    // In the order of their numbers, for the same nodes to make the same
+    // groups however they come.
+    for (const node of [...list].sort((a, b) => a.num - b.num)) {
+      if (node.selected || node.kind === "local") {
+        alone.push(node);
+        continue;
+      }
+      const at = map.toPoint(node.lat, node.lon);
+      const column = Math.floor(at.x / GROUP_RADIUS);
+      const row = Math.floor(at.y / GROUP_RADIUS);
+      let nearest = null;
+      let least = GROUP_RADIUS;
+      for (let x = column - 1; x <= column + 1; x++) {
+        for (let y = row - 1; y <= row + 1; y++) {
+          for (const seed of squares.get(`${x},${y}`) || []) {
+            const distance = Math.hypot(seed.x - at.x, seed.y - at.y);
+            if (distance < least) {
+              nearest = seed;
+              least = distance;
+            }
+          }
+        }
+      }
+      if (nearest) {
+        nearest.nodes.push(node);
+        continue;
+      }
+      const seed = { x: at.x, y: at.y, nodes: [node] };
+      seeds.push(seed);
+      const square = `${column},${row}`;
+      if (squares.has(square)) squares.get(square).push(seed);
+      else squares.set(square, [seed]);
+    }
+    const groups = [];
+    for (const { nodes } of seeds) {
+      if (nodes.length === 1) {
+        alone.push(nodes[0]);
+        continue;
+      }
+      const middle = (of) => nodes.reduce((sum, node) => sum + of(node), 0) / nodes.length;
+      groups.push({ nodes, lat: middle((n) => n.lat), lon: middle((n) => n.lon) });
+    }
+    const key = groups.map((g) => g.nodes.map((n) => n.num).join(",")).join(";");
+    return { alone, groups, key };
+  }
+
+  // A group's pin: how many nodes it is, larger the more they are, in their
+  // kind's colour when they are all of one.
+  function groupPin(nodes) {
+    const count = nodes.length;
+    const { kind } = nodes[0];
+    const same = nodes.every((node) => node.kind === kind);
+    const size = count < 10 ? 32 : count < 100 ? 38 : 44;
+    return {
+      html: `<span class="mc-group${same ? ` ${kind}` : ""}">${count}</span>`,
+      size: [size, size],
+      anchor: [size / 2, size / 2],
+      tooltipAnchor: [0, -size / 2],
+    };
+  }
+
+  // A group clicked: the map goes in to tell its nodes apart, or, where
+  // going in would not, as with those in the very same place, lists them.
+  function openGroup(group) {
+    const zoom = map.zoom();
+    const points = group.nodes.map((n) => map.toPoint(n.lat, n.lon));
+    const across = (of) => Math.max(...points.map(of)) - Math.min(...points.map(of));
+    // How far apart they would be as close as the map goes.
+    const apart = Math.hypot(across((p) => p.x), across((p) => p.y)) * 2 ** (GROUP_ZOOM - zoom);
+    const places = group.nodes.map((n) => [n.lat, n.lon]);
+    if (
+      apart >= GROUP_RADIUS &&
+      // A little more at least, or it would seem to do nothing.
+      Math.min(map.fitZoom(places, 120), GROUP_ZOOM) > zoom + 0.1
+    ) {
+      zoomInOn(group.nodes);
+      return;
+    }
+    const at = map.toPoint(group.lat, group.lon);
+    // The waypoints under it too, which it keeps from being clicked.
+    showPicker(group.nodes, waypointsNear(at, PICK_RADIUS), group.lat, group.lon);
+  }
+
+  function drawMarkers(split) {
     markers.clear();
+    grouped = new Set();
+    groupsDrawn = "";
     if (linkAlone()) return;
-    for (const node of visible()) {
+    const { alone, groups, key } = split || grouping();
+    groupsDrawn = key;
+    for (const group of groups) {
+      for (const node of group.nodes) grouped.add(node.num);
+      markers.marker(group.lat, group.lon, {
+        ...groupPin(group.nodes),
+        tooltip: element("div", "", shown.labels.here.replace("{n}", group.nodes.length)),
+        // Over the nodes on their own, under the radio's and the picked one.
+        z: 200,
+        click: () => openGroup(group),
+      });
+    }
+    for (const node of alone) {
       markers.marker(node.lat, node.lon, {
         ...pin(node),
         tooltip: tip(node),
