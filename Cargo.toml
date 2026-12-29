@@ -46,6 +46,15 @@ serde = { version = "1", features = ["derive"] }
 tokio = { version = "1", default-features = false }
 tracing = "0.1"
 
+# While working: a backtrace still says the file and line, which is what it is
+# read for, without the full debug info that made target/ grow by gigabytes
+# and every test binary slower to link. None for the dependencies.
+[profile.dev]
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+debug = false
+
 [profile.release]
 codegen-units = 1
 lto = true
