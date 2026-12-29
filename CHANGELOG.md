@@ -3,6 +3,20 @@
 What each release brings. Until 1.0, a release may change the interface, the
 API and the database; each one carries the database forward, as far as it can.
 
+## 0.26.0 (2026-12-29)
+
+- Removing a radio is quick again. Six of the database's links had no
+  index, so removing one that had heard a lot, which takes its channels
+  and packets with it, took longer the more it had heard: minutes on a
+  phone, long enough to fail on a busy database. A migration adds them.
+- Removing a radio is done to the end even if the app goes to the
+  background halfway; before, meshctl could forget it and still keep it
+  connected until restarted.
+- The radio's editor says it is removing it while it does, and why if it
+  fails, instead of closing the dialog and showing nothing.
+- The character counter beside the chat box keeps its width, so the box
+  no longer moves as it goes from 9 to 10 or from 99 to 100.
+
 ## 0.25.1 (2026-12-26)
 
 - Saving a radio's settings checks only what changes. A value the radio
