@@ -3154,9 +3154,14 @@ fn Composer(peer: Peer) -> impl IntoView {
                     />
                 </div>
             </Show>
-            <span class=move || {
-                if over() { "count over" } else { "count dim" }
-            }>{move || format!("{}/{}", bytes(), most.get())}</span>
+            // As wide as it can get, from the start: the box beside it does
+            // not move as it goes from 9 to 10, or from 99 to 100.
+            <span
+                class=move || { if over() { "count over" } else { "count dim" } }
+                style=move || format!("min-width: {}ch", most.get().to_string().len() * 2 + 1)
+            >
+                {move || format!("{}/{}", bytes(), most.get())}
+            </span>
             // Its icon, and its word where there is room: sending anyway, to a
             // node that takes no messages, plain and not in the accent.
             <button
