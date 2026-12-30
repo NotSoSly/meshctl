@@ -2048,5 +2048,7 @@
   "map_companion": "Companion",
   "map_repeater": "Repeater",
   "map_room": "Room",
-  "map_sensor": "Sensor"
+  "map_sensor": "Sensor",
+  "prefs_map_groups": "Node Clustering",
+  "prefs_map_groups_hint": "Group together nearby nodes on the map."
 }

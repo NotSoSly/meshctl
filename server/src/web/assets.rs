@@ -155,6 +155,9 @@ fn themed(html: &str, preferences: &Preferences) -> String {
     if preferences.map_engine == MapEngine::Vector {
         attributes.push_str(r#" data-map-engine="vector""#);
     }
+    if preferences.map_nodes_ungrouped {
+        attributes.push_str(r#" data-map-groups="off""#);
+    }
     match html.find("<html") {
         Some(at) => {
             let at = at + "<html".len();

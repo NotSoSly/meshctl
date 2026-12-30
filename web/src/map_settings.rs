@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Copyright (C) 2026 Óscar García Amor <ogarcia@connectical.com>
 
-//! How the maps are: their type, their theme and their colours. Kept by the
+//! How the maps are: their type, their theme, their colours and whether they
+//! group the nodes near one another. Kept by the
 //! daemon with the rest of the preferences; what is kept of them, to be seen
 //! with no connection, is in the data's page.
 
@@ -100,6 +101,21 @@ pub fn MapSettingsView() -> impl IntoView {
             })
             .collect::<Vec<_>>()
     };
+    let map_groups = [true, false].map(|on| {
+        let label = move || {
+            if on {
+                t_string!(i18n, section_on).to_string()
+            } else {
+                t_string!(i18n, section_off).to_string()
+            }
+        };
+        let pick = choose(Box::new(move |p| p.map_nodes_ungrouped = !on));
+        (
+            Signal::derive(move || current().map_nodes_ungrouped != on),
+            Box::new(pick) as Box<dyn Fn() + Send + Sync>,
+            Signal::derive(label),
+        )
+    });
 
     view! {
         <section class="preferences">
@@ -128,6 +144,12 @@ pub fn MapSettingsView() -> impl IntoView {
                 .into_any()
             >
                 {move || pills(map_colors())}
+            </Row>
+            <Row
+                title=t!(i18n, prefs_map_groups).into_any()
+                hint=t!(i18n, prefs_map_groups_hint).into_any()
+            >
+                {pills(Vec::from(map_groups))}
             </Row>
             <crate::map_zones::ZonesSection />
             <p class="pref-elsewhere dim">

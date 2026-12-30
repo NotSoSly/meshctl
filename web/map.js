@@ -382,6 +382,16 @@ window.meshctlMap = (() => {
   });
   matchMedia("(prefers-color-scheme: dark)").addEventListener("change", restyle);
 
+  // Whether nodes near one another are grouped, as the preferences say: the
+  // nodes drawn again as that changes.
+  const groupsOff = () => document.documentElement.getAttribute("data-map-groups") === "off";
+  new MutationObserver(() => {
+    if (map) drawMarkers();
+  }).observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-map-groups"],
+  });
+
   // A place shown on the map rather than a node, as one shared in a
   // conversation: the map centred there, with a pin, once it is there.
   let spotted = null;
@@ -1220,10 +1230,11 @@ window.meshctlMap = (() => {
   // groups of those too close to tell apart at this zoom, each {nodes, lat,
   // lon}, where the middle of its nodes is; with a key of which groups they
   // are. Never in one, the radio's own node and the one picked; nor any
-  // while a route is shown, whose nodes are to be seen.
+  // while a route is shown, whose nodes are to be seen, or with the groups
+  // off in the preferences.
   function grouping() {
     const list = visible();
-    if (shownRoute) return { alone: list, groups: [], key: "" };
+    if (shownRoute || groupsOff()) return { alone: list, groups: [], key: "" };
     const alone = [];
     const seeds = [];
     // The seeds by the square they are in, so that a node is measured only

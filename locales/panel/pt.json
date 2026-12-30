@@ -2048,5 +2048,7 @@
   "map_companion": "Companheiro",
   "map_repeater": "Repetidor",
   "map_room": "Sala",
-  "map_sensor": "Sensor"
+  "map_sensor": "Sensor",
+  "prefs_map_groups": "Agrupamento de nós",
+  "prefs_map_groups_hint": "Agrupa os nós próximos no mapa."
 }

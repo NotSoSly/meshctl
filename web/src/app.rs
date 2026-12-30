@@ -2254,6 +2254,7 @@ fn shown() -> Preferences {
             Some("vivid") => MapColors::Vivid,
             _ => MapColors::Full,
         },
+        map_nodes_ungrouped: get("data-map-groups").as_deref() == Some("off"),
         ..Preferences::default()
     }
 }
@@ -2314,6 +2315,10 @@ fn show(preferences: Preferences) {
             MapColors::Gray => Some("gray"),
             MapColors::Vivid => Some("vivid"),
         },
+    );
+    set(
+        "data-map-groups",
+        preferences.map_nodes_ungrouped.then_some("off"),
     );
     // The tab's icon in the accent, drawn here: the daemon's `/favicon.svg`
     // is too, but the service worker may hand out the one it kept before.

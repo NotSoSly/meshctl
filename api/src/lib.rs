@@ -4060,6 +4060,9 @@ pub struct Preferences {
     /// Whether the nodes are away from the map while a coverage is shown on
     /// it, for the coverages alone: by default they stay.
     pub coverage_nodes_hidden: bool,
+    /// Whether the nodes near one another on the map are drawn each on its
+    /// own: by default they are grouped, with how many they are.
+    pub map_nodes_ungrouped: bool,
 }
 
 /// Which nodes the nodes list shows, on one mesh: by default all of them
@@ -4272,7 +4275,7 @@ mod tests {
         );
         assert_eq!(
             serde_json::to_string(&Preferences::default()).unwrap(),
-            r#"{"theme":"system","accent":"amber","map_engine":"png","map_theme":"page","map_colors":"full","map_legend_folded":false,"map_hidden_meshtastic":0,"map_hidden_meshcore":0,"language":null,"nodes_sort":null,"nodes_filter_meshtastic":{"reach":null,"active":null,"hidden":0,"ignored":false},"nodes_filter_meshcore":{"reach":null,"active":null,"hidden":0,"ignored":false},"telemetry_window":null,"telemetry_folded":0,"packets_with_own":false,"sections_folded":0,"no_link_previews":false,"coverage_sites_hidden":false,"coverage_nodes_hidden":false}"#
+            r#"{"theme":"system","accent":"amber","map_engine":"png","map_theme":"page","map_colors":"full","map_legend_folded":false,"map_hidden_meshtastic":0,"map_hidden_meshcore":0,"language":null,"nodes_sort":null,"nodes_filter_meshtastic":{"reach":null,"active":null,"hidden":0,"ignored":false},"nodes_filter_meshcore":{"reach":null,"active":null,"hidden":0,"ignored":false},"telemetry_window":null,"telemetry_folded":0,"packets_with_own":false,"sections_folded":0,"no_link_previews":false,"coverage_sites_hidden":false,"coverage_nodes_hidden":false,"map_nodes_ungrouped":false}"#
         );
     }
 
